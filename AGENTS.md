@@ -16,7 +16,7 @@ partly for this reason.
 
 ## Project overview
 
-DAK (**D**ynamic **A**jazz **K**eyboard) is a Rust tool for controlling an **Ajazz AKP03E / AKP03R** USB macro keypad (HID device, vendor `0x0300`, product `0x3002`). It connects to the device, paints button images, controls brightness, and reacts to key/encoder input. The package, library and binary are all named `dak`. Version: v1.0.0 (declared as `1.0.0` in `Cargo.toml`, also printed on startup).
+DAK (**D**ynamic **A**jazz **K**eyboard) is a Rust tool for controlling an **Ajazz AKP03E / AKP03R** USB macro keypad (HID device, vendor `0x0300`, product `0x3002`). It connects to the device, paints button images, controls brightness, and reacts to key/encoder input. The package, library and binary are all named `dak`. Version: v1.0.1 (declared as `1.0.1` in `Cargo.toml`, also printed on startup).
 
 ## Stack
 
@@ -29,7 +29,6 @@ DAK (**D**ynamic **A**jazz **K**eyboard) is a Rust tool for controlling an **Aja
   cutting button text to 6 columns (emoji count as 2)
 - `clap` — command-line argument parsing
 - `serde` / `serde_json` — config file parsing
-- `chrono` — date/time (for timers)
 - Docker (Debian `trixie` base) for building/testing
 
 ## Target platforms
@@ -156,7 +155,9 @@ under other platforms.
   `<N>` priority prefixes), `syslog` (libc `syslog(3)`), `file` (appended, reopenable).
   `check_logging` validates the top-level `logging` section into `LoggingConfig`;
   `LogSettings::resolve` merges it with `CliLogging` (`--log-level`, `--log-file`,
-  `--syslog`, `-d`) and resolves `auto` from `Environment`. Every line goes through
+  `--syslog`, `-d`) and resolves `auto` from `Environment`. Timestamps (`timestamp`/`format_timestamp`)
+  come from libc's `localtime_r`, with no date/time crate; `tests/timestamp.rs` sets `TZ`.
+  Every line goes through
   `escape_controls` (C0/C1/DEL/bidi made visible); outside text put into a message
   (device strings, lock records, stderr, command lines) also goes through `escape_text`,
   which escapes newlines too (`JOURNAL_STREAM` matching

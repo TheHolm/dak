@@ -20,7 +20,7 @@ See [Config structure](#config-structure) below for everything a config can do, 
 
 I did not check what is in the code at all, so who knows what it is really doing.
 
-The current version is **v1.0.0**.
+The current version is **v1.0.1**.
 
 ## Companion projects
 
@@ -268,6 +268,8 @@ Each character is drawn from the first of these fonts that has it:
 5. the embedded Noto Emoji;
 6. the configured `extra` font;
 7. otherwise a missing-glyph box.
+
+**Only configure fonts you trust.** dak reads font files with the `ttf-parser` library, which its author has abandoned (RUSTSEC-2026-0192) and which reportedly has an unfixed resource-exhaustion weakness on crafted fonts. dak only ever opens the embedded fonts and the files you name in `defaults.fonts`, never fonts from a button's program output or from the network, so the practical risk is small: a malicious font file you chose to install could make dak slow or hang at startup, not run code (the library forbids `unsafe`). Replacing it is on the [TODO](TODO.md) list.
 
 So a Latin-only font still shows Cyrillic and emoji from the embedded fonts, and a character both an emoji font and `extra` have (such as the squared 🈚 or 🆘) is drawn as an emoji. Characters from `emoji`, Noto Emoji and `extra` are fitted into their columns (two for wide characters), keeping the grid. A proportional font works too, but since lines are limited by character count, a line of wide letters is then drawn smaller than one of narrow letters.
 

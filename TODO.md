@@ -94,3 +94,11 @@
     definition's `key_count`/`encoder_count` in `validate` would catch typos early.
     Only warnings, not errors: a config may be shared between keypads of different
     sizes. Found while writing `examples/hello-dak.json` (see `NOTES.md` section 15).
+12. Replace the unmaintained `ttf-parser` (RUSTSEC-2026-0192) flagged by `cargo audit`.
+    **Accepted risk for now** (v1.0.1): only fonts the user names in `defaults.fonts`
+    and the embedded ones are ever parsed, the crate forbids `unsafe`, and the worst case
+    is a CPU hang on a hostile font the user installed. Kept visible, not suppressed.
+    It is used directly in `src/text.rs` (`em_box`, `scan_font`) and through
+    `ab_glyph`/`owned_ttf_parser`, so both must go (candidate: `skrifa` with
+    `ab_glyph_rasterizer`). Reasoning, the migration plan and the triggers for doing it
+    sooner are in `NOTES.md` section 16.

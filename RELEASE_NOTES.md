@@ -5,6 +5,51 @@ summary (what also appears in the tagged merge commit's own description)
 and a **Details** section with the full low-level technical narrative.
 See `AGENTS.md`'s conventions section for how this file is maintained.
 
+## v1.0.1 — Dependency security update
+
+### User-facing changes
+- **Security fixes in dependencies.** dak now builds against `serde_json`
+  1.0.158, which fixes three advisories in the JSON parser used for the
+  config file and for `image_exec`/`text_exec` JSON handling: RUSTSEC-2026-0650
+  (parsing untrusted input could overflow the stack), RUSTSEC-2026-0649
+  (`RawValue` skipped JSON validation) and RUSTSEC-2026-0659 (a non-UTF-8 error
+  message for a `bool` map key), and `tokio` 1.55.1, which fixes RUSTSEC-2026-0386
+  (`AsyncFd::new` violating I/O safety).
+- **No yanked crates remain.** `serde`, `serde_core`, `serde_derive`,
+  `pin-project-lite` and `owned_ttf_parser` had been yanked from crates.io; all
+  are now on current releases.
+- **One advisory is knowingly left.** The font library `ttf-parser` is
+  flagged as unmaintained (RUSTSEC-2026-0192). dak only reads the built-in
+  fonts and fonts you name in `defaults.fonts`, so the risk is small, but you
+  should only configure fonts you trust. Replacing it is on the TODO list.
+- **`chrono` is gone.** It is flagged as unmaintained (RUSTSEC-2026-0543);
+  log and lock-file timestamps now come straight from the C library, in the
+  same format as before.
+
+### Details
+- `cargo audit` before: 3 vulnerabilities (serde_json), 1 unsound (tokio),
+  5 yanked, 2 unmaintained. After: only the `ttf-parser` unmaintained warning.
+- `Cargo.toml`: `serde_json` floor raised to `1.0.157` so an older lockfile
+  cannot be resolved back to a vulnerable release. Version 1.0.1.
+- `Cargo.lock`: updated `serde*` 1.0.229 -> 1.0.230, `serde_json` 1.0.151 ->
+  1.0.158, `tokio` 1.53.1 -> 1.55.1, `pin-project-lite` 0.2.17 -> 0.2.19,
+  `owned_ttf_parser` 0.25.1 -> 0.25.3, `ab_glyph` 0.2.32 -> 0.2.33, plus
+  their transitive `libc`, `mio` and `windows-link`. `ab_glyph` has to move
+  together with `owned_ttf_parser`: 0.2.32 does not compile against 0.25.3.
+- Still reported by `cargo audit`, with no fixed upgrade available upstream:
+  `ttf-parser` (RUSTSEC-2026-0192), an "unmaintained" notice, not a vulnerability.
+  Accepted risk, documented in `NOTES.md` section 16, `TODO.md` item 12, the README
+  Fonts section and `dak-config(5)` FONTS: a crafted font could make dak hang
+  (resource exhaustion, no `unsafe`), but only configured fonts are ever parsed.
+- `chrono` removed (it was used only for `log::timestamp`). `timestamp()` reads
+  `SystemTime` and hands it to the new `format_timestamp(secs, millis)`, which
+  uses libc `tzset`/`localtime_r` (`tm_gmtoff` gives the offset, so half-hour
+  and negative zones work) and falls back to UTC via `gmtime_r`, then to the
+  epoch, instead of panicking. Output is unchanged: `YYYY-MM-DDTHH:MM:SS.mmm+HH:MM`.
+  The new `tests/timestamp.rs` pins `TZ` to UTC, +10, -03:30 and +05:30; it is its
+  own test binary because it modifies the environment.
+- Version strings updated in README, both man page `.TH` lines and `AGENTS.md`.
+
 ## v1.0.0 — First major release: config version validation
 
 ### User-facing changes

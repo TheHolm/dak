@@ -1,5 +1,5 @@
 .\" Man page for the dak configuration file. See man(7) and groff_man(7).
-.TH DAK-CONFIG 5 "2026-09-28" "dak 1.0.0" "File Formats"
+.TH DAK-CONFIG 5 "2026-09-28" "dak 1.0.1" "File Formats"
 .SH NAME
 dak\-config \- configuration file format for
 .BR dak (1)
@@ -409,6 +409,15 @@ have is thus drawn as an emoji. Characters from the emoji fonts and
 are fitted into their columns. A
 proportional font works, but lines of wide letters are then drawn smaller to
 fit.
+.PP
+Only name font files you trust. Fonts are read with the unmaintained
+.B ttf\-parser
+library (RUSTSEC\-2026\-0192), which reportedly has an unfixed denial\-of\-service
+weakness on crafted fonts; a hostile font could make
+.B dak
+slow or hang at startup, but cannot make it run code. Only the embedded fonts and
+the files named here are ever parsed, never data from button programs or the
+network.
 .PP
 The embedded fonts have no CJK characters (ideographs, kana, Hangul, half\-width
 and full\-width forms); name a CJK font as
