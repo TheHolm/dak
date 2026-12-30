@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Build a FreeBSD `.pkg` file from a staged install tree.
 
-This is the packaging recipe from NOTES.md section 2 ("Building a FreeBSD
-`.pkg` on Linux"), promoted from a throwaway script into a real, tested,
-parametrized tool per that section's own TODO. It needs no FreeBSD host or
-`pkg` binary - see NOTES.md for how the on-disk `.pkg` format (a zstd tar
+This is the packaging recipe behind notes/freebsd-pkg-format.md, promoted from a
+throwaway script into a real, tested, parametrized tool. It needs no FreeBSD
+host or `pkg` binary - see that note for how the on-disk `.pkg` format (a zstd tar
 archive with a JSON manifest) was reverse-engineered and validated against
 the real `pkg` tool.
 
@@ -61,7 +60,7 @@ def collect_files(stage_root: str) -> dict:
 
 
 def build_manifest(args: argparse.Namespace, files: dict) -> dict:
-    """Assemble the `+MANIFEST` JSON document (schema per NOTES.md section 2.2)."""
+    """Assemble the `+MANIFEST` JSON document (schema per notes/freebsd-pkg-format.md)."""
     flatsize = sum(
         os.path.getsize(os.path.join(args.stage_root, rel.lstrip("/")))
         for rel in files
@@ -90,7 +89,7 @@ def build_manifest(args: argparse.Namespace, files: dict) -> dict:
 def write_pkg(manifest: dict, stage_root: str, output: str) -> None:
     """Write the manifests + staged files into a zstd-compressed tar at `output`.
 
-    Reproduces the exact tar invocation from NOTES.md section 2.1/2.3,
+    Reproduces the exact tar invocation from notes/freebsd-pkg-format.md,
     including the leading-slash gotcha documented there: staged files need a
     real leading `/` in the tar member name (`-P --transform 's,^usr/,/usr/,'`)
     while `+MANIFEST`/`+COMPACT_MANIFEST` must stay slash-less at the tar root.

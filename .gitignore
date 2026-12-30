@@ -1,7 +1,7 @@
 target/
 .bash_history
 config.json
-# Local cross-compile linker config (see NOTES.md) - hardcodes a machine-specific
+# Local cross-compile linker config (see notes/freebsd-cross-compile.md) - hardcodes a machine-specific
 # sysroot path, so it must not be committed as-is.
 .cargo/
 __pycache__/

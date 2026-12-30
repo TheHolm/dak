@@ -72,15 +72,15 @@ steps:
       # Verified against real FreeBSD 15.0-RELEASE and 15.1-RELEASE base.txz
       # files (downloaded and inspected with `tar -tvJf`): every member
       # needs the leading `./` - GNU tar does NOT normalize that away when
-      # extracting explicitly named members, contrary to what NOTES.md
-      # section 1.4 assumed - and `libutil.so.9` was bumped to
+      # extracting explicitly named members, contrary to what the notes
+      # once assumed - and `libutil.so.9` was bumped to
       # `libutil.so.10` in FreeBSD 15 (soname bump, everything else
       # unchanged from the 14.5 list; confirmed identical between 15.0 and
       # 15.1, as expected within the same major ABI version). If a future
       # FreeBSD release moves other sonames, re-run
       # `tar -tvJf base.txz | grep <libname>` against that release's
       # base.txz to find the new name, then update this list, this comment,
-      # and NOTES.md section 1.4a. scripts/check-target-freshness.sh flags
+      # and notes/freebsd-cross-compile.md. scripts/check-target-freshness.sh flags
       # in CI when a newer FreeBSD release than the one pinned below exists.
       - sh scripts/verify-freebsd-dist.sh releases/amd64/amd64/15.1-RELEASE base.txz /tmp/base.txz
       - >-

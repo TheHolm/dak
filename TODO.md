@@ -1,5 +1,9 @@
 # TODO / IDEAS
 
+Planned features and ideas; bugs and known gaps are in `BUGS.md`. Item numbers are
+referred to from `RELEASE_NOTES.md`, so a finished or moved item leaves a gap rather
+than renumbering the rest.
+
 1. The FreeBSD build vendors its own copies of `mirajazz` and `async-hid` under
    `vendor/` (see `vendor/README.md` for why), pinned to specific upstream versions
    (`mirajazz` 0.16.0, `async-hid` 0.5.3) rather than tracking crates.io like every
@@ -30,7 +34,7 @@
 5. Animated button images: a button's screen can already be redrawn continuously with
    a different image each frame at a solid 30fps, across all of a device's screens at
    once, with no config support needed for that at all - confirmed against real
-   hardware, including a 3-hour zero-error run (see `NOTES.md` section 6 for the full
+   hardware, including a 3-hour zero-error run (see `notes/animated-images.md` for the full
    findings, including where the real throughput ceiling is). What's missing is a way
    to *configure* one from `config.json`: `image_exec` with `refresh` already re-runs a
    command and redraws, but only every N whole seconds, and `image` only ever pushes a
@@ -40,7 +44,7 @@
    type (or an extension of the existing ones) plus a way to control the frame rate.
 6. (Maybe - lower priority, and only relevant once #5 above exists) A sleep/low-power
    mode for animations specifically: redrawing a button continuously costs real,
-   measurable CPU and HID bandwidth (see `NOTES.md` section 6) even though today's
+   measurable CPU and HID bandwidth (see `notes/animated-images.md`) even though today's
    measured headroom is ample - it might be worth pausing an animation's redraws once
    its scene isn't the active one, rather than only when a config author remembers to
    stop it explicitly. There's no existing signal for "is anyone actually looking at
@@ -85,15 +89,6 @@
     uses are already reachable by composing commands with the existing events - e.g.
     `playerctl`/`dbus-send` in a `text_exec` or action. Noted as "probably not";
     revisit only if a wanted use case genuinely cannot be covered by shelling out.
-11. Warn at config load about control references the device definitions cannot
-    have. `Reference::parse` only checks the syntax, so an action on `1e04` for a
-    device with `encoder_count: 3` (or on `2b01` with no device "2") loads without a
-    word and never fires; `route` only logs the unmatched code under `-d device`.
-    A `setup` entry for an out-of-range button is at least warned about each time the
-    scene is drawn. Checking every `setup`/`actions` key against the matching
-    definition's `key_count`/`encoder_count` in `validate` would catch typos early.
-    Only warnings, not errors: a config may be shared between keypads of different
-    sizes. Found while writing `examples/hello-dak.json` (see `NOTES.md` section 15).
 12. Replace the unmaintained `ttf-parser` (RUSTSEC-2026-0192) flagged by `cargo audit`.
     **Accepted risk for now** (v1.0.1): only fonts the user names in `defaults.fonts`
     and the embedded ones are ever parsed, the crate forbids `unsafe`, and the worst case
@@ -101,4 +96,4 @@
     It is used directly in `src/text.rs` (`em_box`, `scan_font`) and through
     `ab_glyph`/`owned_ttf_parser`, so both must go (candidate: `skrifa` with
     `ab_glyph_rasterizer`). Reasoning, the migration plan and the triggers for doing it
-    sooner are in `NOTES.md` section 16.
+    sooner are in `notes/ttf-parser-risk.md` (and `BUGS.md`).

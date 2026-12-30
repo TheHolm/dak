@@ -664,7 +664,7 @@ impl ttf_parser::OutlineBuilder for NoOutline {
 /// Scans face `index` of the font in `data`: every character its Unicode character maps
 /// list (minus [`is_blank_by_design`] ones) is checked for an outline or a decodable
 /// colour bitmap, without drawing anything. Takes a few milliseconds for a typical font
-/// and ~0.15 s for a 65k-glyph CJK face (see `NOTES.md`). `None` when the data is not a
+/// and ~0.15 s for a 65k-glyph CJK face (see `notes/fonts.md`). `None` when the data is not a
 /// font.
 pub fn scan_font(data: &[u8], index: u32) -> Option<FontScan> {
     use ttf_parser::{Face, RasterImageFormat, Tag};

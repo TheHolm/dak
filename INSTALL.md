@@ -31,7 +31,7 @@ you hit this.
 ### FreeBSD-specific note
 
 If you've set up local cross-compilation from Linux to FreeBSD per
-`NOTES.md`, that leaves a repo-root `.cargo/config.toml` (gitignored, not
+`notes/freebsd-cross-compile.md`, that leaves a repo-root `.cargo/config.toml` (gitignored, not
 part of the repo) pinning the `x86_64-unknown-freebsd` target to a
 Linux-side sysroot path. Remove or rename that file before building
 *natively* on a real FreeBSD machine - the native target triple is the same

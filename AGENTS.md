@@ -1,9 +1,34 @@
 # AGENTS.md
 
+Rules and the project overview for coding agents working on this repository. Hard-won
+knowledge is in the `notes/` folder, one file per topic, listed with a one-line
+description each in `notes/index.md`; known bugs and gaps are in `BUGS.md`. Before
+starting work read `BUGS.md` and `notes/index.md`, then the note files that concern your
+task, and keep them current: record new persistent facts and lessons in the note file
+whose topic they belong to, new or fixed bugs in `BUGS.md`, and planned features in
+`TODO.md` (features are not bugs: keep them out of `BUGS.md`). Session-specific or
+transient details belong in none of them.
+
+### Maintaining `notes/`
+
+The list of topics is not fixed; agents manage it as the knowledge changes:
+
+- Add a file when a fact fits no existing topic, split one that has grown past a few
+  hundred lines or mixes topics, merge or remove files that have become too small or
+  obsolete, and rename a file whose topic has shifted.
+- Keep one topic per file, with a `#` title and a sentence saying what it covers, and
+  plain relative links or backticked file names for references between notes.
+- Every change to the set of files, or to what a file covers, updates `notes/index.md`
+  in the same change: one line per file (`- [name.md](name.md) - what it holds`),
+  grouped under headings, no file unlisted and no entry for a missing file. Fix every
+  reference to a file you moved or removed (other notes, `BUGS.md`, source comments).
+- Never leave a fact in two places; keep the one in the best-fitting file and link to it
+  from elsewhere.
+
 ## Repository visibility
 
 **This repository is pushed to a public GitHub repo.** Before committing,
-pushing, or writing anything into a tracked file (code, docs, `NOTES.md`,
+pushing, or writing anything into a tracked file (code, docs, `notes/`,
 scripts, test fixtures, commit messages), make sure it contains no sensitive
 or identifying information: no real hostnames/IPs, credentials/passwords/API
 keys/private keys, serial numbers of specific physical devices, personal
@@ -35,7 +60,7 @@ DAK (**D**ynamic **A**jazz **K**eyboard) is a Rust tool for controlling an **Aja
 
 Generic Linux and FreeBSD. FreeBSD support is implemented and validated against
 real Ajazz AKP03E hardware via a vendored HID backend (see `vendor/README.md` and
-`NOTES.md`). No effort is made (to be made) to make the code compile and run
+`notes/device-reconnect.md`). No effort is made (to be made) to make the code compile and run
 under other platforms.
 
 ## Layout
@@ -73,7 +98,7 @@ under other platforms.
   first, then `defaults`, then 15 s/unlimited); `wait_until`, the rediscovery poll
   that Ctrl-C cancels and that gives up after the attempt limit; and the
   always-shown connect/disconnect/give-up messages. FreeBSD reconnect is known to
-  be flaky under VM USB passthrough - see `NOTES.md` section 7
+  be flaky under VM USB passthrough - see `notes/device-reconnect.md`
 - `src/press.rs` — complex press-event detection: turns a button's raw
   press/release timeline into `short_press`/`long_press`/`double_click` events
 - `src/color.rs` — button colours: parsing the `background`/`text_color` config
@@ -98,8 +123,7 @@ under other platforms.
   `FontSet::load(&FontPaths)` reads configured files (`path#N` = `.ttc` face, 256 MiB
   cap), scanning each with `scan_font` (fails on nothing drawable, reports gaps and
   ignored COLR/SVG colour in a `FontReport`). Glyphs are outlines or colour bitmaps
-  (CBDT/sbix PNG/BGRA, drawn as pictures); COLR/SVG are not drawn - see `NOTES.md`
-  section 9. `render_lines` draws `markup::Line`s; `render_text`/`render_text_colored`/
+  (CBDT/sbix PNG/BGRA, drawn as pictures); COLR/SVG are not drawn - see `notes/fonts.md`. `render_lines` draws `markup::Line`s; `render_text`/`render_text_colored`/
   `button_text` keep the plain-text API. `FONT_KEYS` is a vocabulary constant.
   `tests/colour_fonts.rs` uses in-memory fonts from `tests/common/font_builder.rs`
 - `src/exit.rs` — the exit statuses (0 ok, 1 failure, 2 usage, 3 config, 4 no
@@ -143,7 +167,7 @@ under other platforms.
   `O_NOFOLLOW|O_NONBLOCK`, must be a singly linked regular file (hard links refused),
   without `O_CREAT` first (protected_regular), created 0666; identities that are not
   plain `[A-Za-z0-9._-]{1,96}` get a stable FNV-1a hash suffix so names never collide
-  - see `NOTES.md` section 10. `main.rs` locks each device before connecting and keeps
+  - see `notes/device-locks.md`. `main.rs` locks each device before connecting and keeps
   the lock through reconnects; `--map` locks too. `tests/device_lock.rs` re-runs its
   own test binary as a second lock-holding process for the `--replace` tests
 - `src/log.rs` — centralized, filterable output. `Log` (still `Copy`) filters by
@@ -201,13 +225,13 @@ under other platforms.
 - `debian/copyright` — DEP-5 licence file with the full AGPL, Bitstream Vera, Arev
   and OFL-1.1 texts; the only licence file installed by both the `.deb`s (as a
   cargo-deb asset) and the FreeBSD `.pkg`. `tests/packaging.rs` keeps it in step with
-  `LICENSE`/`fonts/*`. See `NOTES.md` section 8 for why (Debian/Ubuntu policy)
+  `LICENSE`/`fonts/*`. See `notes/package-licences.md` for why (Debian/Ubuntu policy)
 - `debian/dak.service` — the systemd user unit (`Type=notify`, `--wait`, reload via
   SIGHUP, `RestartPreventExitStatus=3`, `KillMode=process`, bound to
   `graphical-session.target`), a cargo-deb asset;
   `examples/service/` — `dak.desktop` (XDG autostart `dak --detach --wait` for
   non-systemd desktops such as FreeBSD; there is deliberately no rc.d script, see
-  `NOTES.md` section 11) and udev/devd rescan-on-plug hooks, all shipped as inactive
+  `notes/service.md`) and udev/devd rescan-on-plug hooks, all shipped as inactive
   examples in both packages; `examples/service.json` — the service example config. `tests/packaging.rs`
   checks their key settings and that both packaging paths ship them
 - `config.json` — the user's own runtime config (gitignored, not checked in):
@@ -243,9 +267,17 @@ under other platforms.
 - `RELEASE_NOTES.md` — history of tagged releases; see the merge/release
   convention below
 - `vendor/` — FreeBSD-only forks of `mirajazz`/`async-hid` (the real `async-hid` has no FreeBSD HID backend); only referenced from `Cargo.toml`'s `[target.'cfg(target_os = "freebsd")'.dependencies]`, so Linux and every other platform still resolve the real crates.io releases untouched. See `vendor/README.md`.
-- `NOTES.md` — agent-to-agent knowledge base for cross-compiling/packaging/testing `dak` for FreeBSD from Linux (sysroot setup, building a `.pkg`, jail-based dependency testing). Read it before touching CI or cross-compilation; keep it updated as you learn more, don't let it go stale.
-- `TODO.md` — numbered list of planned features and known gaps not yet worked on;
-  update an item when work changes its state, and add one for a gap found along the way
+- `notes/` — agent-to-agent knowledge base, one file per topic, indexed by
+  `notes/index.md`: cross-compiling, packaging and testing `dak` for FreeBSD from Linux
+  (sysroot setup, building a `.pkg`, jail-based dependency testing), device
+  reconnect/locking, fonts, service setup, coverage and more. Read the index before
+  touching CI, cross-compilation or the topics it lists; keep the notes updated as you
+  learn more, don't let them go stale (see "Maintaining `notes/`" above)
+- `BUGS.md` — known bugs, untested areas and accepted risks; update it when one is found,
+  fixed or verified
+- `TODO.md` — numbered list of planned features not yet worked on; update an item when
+  work changes its state, and add one for a feature idea found along the way. Item
+  numbers are cited from `RELEASE_NOTES.md`, so a removed item leaves a gap
 - `.woodpecker/release.yaml` — tag-triggered CI pipeline (`event: tag`, `ref: refs/tags/v*`) that builds a Debian trixie `.deb`, an Ubuntu 26.04 LTS `.deb`, and a FreeBSD `.pkg`, then publishes them to a GitHub Release; `.woodpecker/check-target-freshness.yaml` — monthly cron job flagging when the OS versions pinned in `release.yaml` go stale (see `scripts/check-target-freshness.sh`)
 - `scripts/` — helpers used only by `.woodpecker/*.yaml`: `verify-freebsd-dist.sh`
   (base.txz against MANIFEST, cross-checked between download.freebsd.org and mirrors),
@@ -264,55 +296,16 @@ under other platforms.
 
 ## Status / known gaps
 
-Work in progress. Current known issues:
-
-- What still has no automated coverage is the glue that needs a real keypad: in
-  `run_device`, everything between connecting and handing the connection to the
-  `Session` (connect, device info logging, the `'connection` loop's reader setup and
-  cleanup/shutdown), `ReopenDevice::reopen`, `connect_device`'s success path, the
-  `ButtonDevice for Device` wrappers, and `run_map_wizard`'s discovery/lock/connect/
-  shutdown glue. Everything they call is tested with fakes (`Session`, `route`,
-  `run_connection` over `input::ScriptedInput`, `await_reconnect` over a scripted
-  `Reopen`, `map_connected`/`Console`), so the remaining end-to-end check is a
-  manual run against hardware: pressing buttons, unplugging and re-plugging.
-  `tests/hardware.rs`/`tests/hardware_read_loop.rs` cover, against real hardware
-  when attached (skipping themselves otherwise): enumeration,
-  connect/identify/shutdown, `set_brightness`, the
-  `set_button_image`/`flush`/`clear_button_image` image path, and opening the raw
-  input reader without erroring, and (`reader_releases_the_device_when_dropped`)
-  that a dropped reader releases the device so the same process can reopen it.
-  The raw-input-reader tests live in their own `tests/hardware_read_loop.rs` binary
-  rather than alongside the others in `tests/hardware.rs`: on FreeBSD the backend's
-  reader thread used to keep the `hidraw` node open for the rest of the process's
-  life once started, which made every later hardware test *in the same process*
-  falsely report "no device attached" (and broke SIGHUP reload until v0.14.1; see
-  `NOTES.md` section 7). Keeping them separate means a regression cannot spoil
-  `tests/hardware.rs`. Both files also serialize their own tests
-  against each other via `tests/hardware_common`'s `lock_hardware()` (see its
-  doc comment): the real device only allows one open handle at a time, and
-  `cargo test`'s default parallelism otherwise races multiple tests against it,
-  intermittently causing that same false "no device" skip or, worse, genuine
-  test failures
-- Hardware-verified in v0.14.1 on both Debian 13 and FreeBSD 15.1 (VMs with the
-  keypad passed through): full `cargo test`, `dak --map`, every press kind on all
-  buttons and encoders, encoder turns, scene switches, SIGHUP reload, and unplug/
-  re-plug with repaint. Config actions should use bare program names (`expr`,
-  `date`), not `/usr/bin/...`: FreeBSD keeps several of them in `/bin`
-- v0.15.0's security hardening is covered by tests but not yet re-run against
-  hardware. Not yet verified on real systems at all: the FreeBSD branch of
-  `lock::process_identity` (cross-compiled only), the FreeBSD devd permission rule and
-  the Linux `uaccess`-only udev rule in `INSTALL.md`
-- A keypad that is enumerable but cannot be opened (e.g. a container that sees
-  the host's sysfs but has no `/dev/hidraw*` node) makes the hardware tests skip,
-  but `dak --map` still lists it; `tests/exit_status.rs`'s `--map` test accepts
-  both outcomes (no device: 4; device listed: stdin EOF at the first question: 1)
+Work in progress. Known bugs, untested areas and accepted risks are listed in `BUGS.md`;
+how the hardware-dependent tests are organised, and what was verified by hand, is in
+`notes/hardware-tests.md`.
 
 ## Commands
 
 - Build/check: `cargo build`
 - Run: `cargo run` (requires the USB device and udev rules from README)
 - Coverage: `cargo llvm-cov --summary-only` (add `--show-missing-lines` for line
-  numbers); see `NOTES.md` section 12 for the gotchas (stale profiles, forked daemon)
+  numbers); see `notes/coverage.md` for the gotchas (stale profiles, forked daemon)
 - Tests: `cargo test` (integration tests in `tests/` split by topic — validation, scene_operations, action_types — extracting shared helpers into `tests/common/`, plus unit tests for private helpers; `tests/hardware.rs` needs a real Ajazz device and skips itself when none is attached, so `cargo test` always succeeds either way)
 
 ## Conventions

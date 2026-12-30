@@ -28,7 +28,7 @@ fn lock_dir() -> PathBuf {
 
 /// Takes the lock for [`key`] in `dir`, retrying for a moment while it looks held: a
 /// child that another test is forking right now briefly holds a copy of every fd until
-/// its exec closes the close-on-exec ones (see NOTES.md section 10), so a just-released
+/// its exec closes the close-on-exec ones (see notes/device-locks.md), so a just-released
 /// lock can look taken for an instant.
 fn relock(dir: &Path) -> Result<lock::DeviceLock, LockError> {
     let mut result = lock::try_lock(dir, &key());

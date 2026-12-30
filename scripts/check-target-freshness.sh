@@ -69,7 +69,7 @@ fi
 if [[ "$latest_freebsd" != "$FREEBSD_RELEASE_PINNED" ]]; then
     echo "  STALE: latest FreeBSD release is now '${latest_freebsd}' - '${FREEBSD_RELEASE_PINNED}' is no longer the newest."
     echo "         Update FREEBSD_RELEASE-equivalent URL in .woodpecker/release.yaml's freebsd-pkg step and this script's FREEBSD_RELEASE_PINNED."
-    echo "         Re-verify the sysroot file list against the new base.txz per NOTES.md section 1.4a - sonames do change between releases (e.g. libutil.so.9 -> .so.10 between 14.5 and 15.0)."
+    echo "         Re-verify the sysroot file list against the new base.txz per notes/freebsd-cross-compile.md - sonames do change between releases (e.g. libutil.so.9 -> .so.10 between 14.5 and 15.0)."
     stale=1
 else
     echo "  OK: '${FREEBSD_RELEASE_PINNED}' is still the latest FreeBSD release."
