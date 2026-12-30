@@ -18,6 +18,10 @@ See `AGENTS.md`'s conventions section for how this file is maintained.
 - **No yanked crates remain.** `serde`, `serde_core`, `serde_derive`,
   `pin-project-lite` and `owned_ttf_parser` had been yanked from crates.io; all
   are now on current releases.
+- **One advisory is knowingly left.** The font library `ttf-parser` is
+  flagged as unmaintained (RUSTSEC-2026-0192). dak only reads the built-in
+  fonts and fonts you name in `defaults.fonts`, so the risk is small, but you
+  should only configure fonts you trust. Replacing it is on the TODO list.
 - **`chrono` is gone.** It is flagged as unmaintained (RUSTSEC-2026-0543);
   log and lock-file timestamps now come straight from the C library, in the
   same format as before.
@@ -34,6 +38,9 @@ See `AGENTS.md`'s conventions section for how this file is maintained.
   together with `owned_ttf_parser`: 0.2.32 does not compile against 0.25.3.
 - Still reported by `cargo audit`, with no fixed upgrade available upstream:
   `ttf-parser` (RUSTSEC-2026-0192), an "unmaintained" notice, not a vulnerability.
+  Accepted risk, documented in `NOTES.md` section 16, `TODO.md` item 12, the README
+  Fonts section and `dak-config(5)` FONTS: a crafted font could make dak hang
+  (resource exhaustion, no `unsafe`), but only configured fonts are ever parsed.
 - `chrono` removed (it was used only for `log::timestamp`). `timestamp()` reads
   `SystemTime` and hands it to the new `format_timestamp(secs, millis)`, which
   uses libc `tzset`/`localtime_r` (`tm_gmtoff` gives the offset, so half-hour

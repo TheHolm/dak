@@ -410,6 +410,15 @@ are fitted into their columns. A
 proportional font works, but lines of wide letters are then drawn smaller to
 fit.
 .PP
+Only name font files you trust. Fonts are read with the unmaintained
+.B ttf\-parser
+library (RUSTSEC\-2026\-0192), which reportedly has an unfixed denial\-of\-service
+weakness on crafted fonts; a hostile font could make
+.B dak
+slow or hang at startup, but cannot make it run code. Only the embedded fonts and
+the files named here are ever parsed, never data from button programs or the
+network.
+.PP
 The embedded fonts have no CJK characters (ideographs, kana, Hangul, half\-width
 and full\-width forms); name a CJK font as
 .B extra
