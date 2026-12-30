@@ -17,11 +17,14 @@ See `AGENTS.md`'s conventions section for how this file is maintained.
   (`AsyncFd::new` violating I/O safety).
 - **No yanked crates remain.** `serde`, `serde_core`, `serde_derive`,
   `pin-project-lite` and `owned_ttf_parser` had been yanked from crates.io; all
-  are now on current releases. No behaviour changes.
+  are now on current releases.
+- **`chrono` is gone.** It is flagged as unmaintained (RUSTSEC-2026-0543);
+  log and lock-file timestamps now come straight from the C library, in the
+  same format as before.
 
 ### Details
 - `cargo audit` before: 3 vulnerabilities (serde_json), 1 unsound (tokio),
-  5 yanked, 2 unmaintained. After: only the two unmaintained warnings below.
+  5 yanked, 2 unmaintained. After: only the `ttf-parser` unmaintained warning.
 - `Cargo.toml`: `serde_json` floor raised to `1.0.157` so an older lockfile
   cannot be resolved back to a vulnerable release. Version 1.0.1.
 - `Cargo.lock`: updated `serde*` 1.0.229 -> 1.0.230, `serde_json` 1.0.151 ->
@@ -30,8 +33,14 @@ See `AGENTS.md`'s conventions section for how this file is maintained.
   their transitive `libc`, `mio` and `windows-link`. `ab_glyph` has to move
   together with `owned_ttf_parser`: 0.2.32 does not compile against 0.25.3.
 - Still reported by `cargo audit`, with no fixed upgrade available upstream:
-  `chrono` (RUSTSEC-2026-0543) and `ttf-parser` (RUSTSEC-2026-0192), both
-  "unmaintained" notices, not vulnerabilities.
+  `ttf-parser` (RUSTSEC-2026-0192), an "unmaintained" notice, not a vulnerability.
+- `chrono` removed (it was used only for `log::timestamp`). `timestamp()` reads
+  `SystemTime` and hands it to the new `format_timestamp(secs, millis)`, which
+  uses libc `tzset`/`localtime_r` (`tm_gmtoff` gives the offset, so half-hour
+  and negative zones work) and falls back to UTC via `gmtime_r`, then to the
+  epoch, instead of panicking. Output is unchanged: `YYYY-MM-DDTHH:MM:SS.mmm+HH:MM`.
+  The new `tests/timestamp.rs` pins `TZ` to UTC, +10, -03:30 and +05:30; it is its
+  own test binary because it modifies the environment.
 - Version strings updated in README, both man page `.TH` lines and `AGENTS.md`.
 
 ## v1.0.0 — First major release: config version validation

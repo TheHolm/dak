@@ -975,9 +975,77 @@ pub fn escape_text(text: &str) -> String {
 
 /// The local time as an RFC 3339 timestamp with milliseconds.
 pub fn timestamp() -> String {
-    chrono::Local::now()
-        .format("%Y-%m-%dT%H:%M:%S%.3f%:z")
-        .to_string()
+    // A clock before 1970 is nonsense for a log line; show the epoch rather than fail.
+    let (secs, millis) = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+        Ok(since) => (
+            i64::try_from(since.as_secs()).unwrap_or(i64::MAX),
+            since.subsec_millis(),
+        ),
+        Err(_) => (0, 0),
+    };
+    format_timestamp(secs, millis)
+}
+
+/// Formats `secs` seconds since the Unix epoch plus `millis` milliseconds as an
+/// RFC 3339 timestamp in the process's local time zone (`TZ`, else the system zone),
+/// e.g. `2026-09-27T10:00:00.123+10:00`: always 29 characters for years 1000-9999.
+///
+/// The zone comes from libc's `localtime_r`. If that cannot convert `secs` the time is
+/// shown in UTC (`+00:00`) via `gmtime_r`, and if even that fails (a year beyond what
+/// `struct tm` holds) as the epoch itself; a log line never panics over its stamp.
+pub fn format_timestamp(secs: i64, millis: u32) -> String {
+    static TZ_INIT: std::sync::Once = std::sync::Once::new();
+    TZ_INIT.call_once(|| {
+        // SAFETY: tzset(3) takes no arguments; it only (re)reads TZ into libc's own
+        // state, and is called once before the first conversion.
+        unsafe { libc::tzset() };
+    });
+    // `time_t` is 32 bits wide on some platforms: a value that does not survive the
+    // round trip cannot be converted.
+    let time = secs as libc::time_t;
+    if i64::from(time) != secs {
+        return format_broken_down(None, millis);
+    }
+    // SAFETY: an all-zero `tm` is a valid value (integers and, on some platforms, a
+    // null zone-name pointer).
+    let mut local: libc::tm = unsafe { std::mem::zeroed() };
+    // SAFETY: both pointers are valid for the call; localtime_r(3) is thread-safe and
+    // writes only to `local`. It returns null on failure, leaving `local` unspecified.
+    if !unsafe { libc::localtime_r(&time, &mut local) }.is_null() {
+        return format_broken_down(Some(&local), millis);
+    }
+    // SAFETY: as above, for gmtime_r(3).
+    let mut utc: libc::tm = unsafe { std::mem::zeroed() };
+    if unsafe { libc::gmtime_r(&time, &mut utc) }.is_null() {
+        return format_broken_down(None, millis);
+    }
+    utc.tm_gmtoff = 0;
+    format_broken_down(Some(&utc), millis)
+}
+
+/// Renders a broken-down time and its `tm_gmtoff` UTC offset as a timestamp, or the
+/// epoch in UTC for `None`.
+fn format_broken_down(time: Option<&libc::tm>, millis: u32) -> String {
+    let (year, month, day, hour, minute, second, offset) = match time {
+        Some(tm) => (
+            i64::from(tm.tm_year) + 1900,
+            tm.tm_mon + 1,
+            tm.tm_mday,
+            tm.tm_hour,
+            tm.tm_min,
+            tm.tm_sec.min(59), // a leap second is shown as :59, as RFC 3339 allows
+            i64::from(tm.tm_gmtoff),
+        ),
+        None => (1970, 1, 1, 0, 0, 0, 0),
+    };
+    let sign = if offset < 0 { '-' } else { '+' };
+    let offset = offset.abs();
+    format!(
+        "{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}.{:03}{sign}{:02}:{:02}",
+        millis.min(999),
+        offset / 3600,
+        offset % 3600 / 60
+    )
 }
 
 /// Sends `text` to syslog(3) with `facility` and `level`'s priority. The first call
@@ -1289,6 +1357,45 @@ mod tests {
         assert_eq!(&stamp[4..5], "-");
         assert_eq!(&stamp[10..11], "T");
         assert_eq!(&stamp[19..20], ".");
+    }
+
+    /// A time `localtime_r` cannot represent falls back to the epoch in UTC instead of
+    /// panicking, and the milliseconds are never more than three digits.
+    #[test]
+    fn timestamp_of_unrepresentable_time_is_the_epoch() {
+        assert_eq!(
+            format_timestamp(i64::MAX, 7),
+            "1970-01-01T00:00:00.007+00:00"
+        );
+        assert_eq!(
+            format_timestamp(i64::MIN, 5000),
+            "1970-01-01T00:00:00.999+00:00"
+        );
+    }
+
+    /// The UTC offset is written as a signed `HH:MM`, including negative and
+    /// half-hour offsets, and a leap second is shown as :59.
+    #[test]
+    fn broken_down_time_formats_offsets() {
+        // SAFETY: an all-zero `tm` is a valid value.
+        let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+        tm.tm_year = 126; // 2026
+        tm.tm_mon = 8;
+        tm.tm_mday = 27;
+        tm.tm_hour = 10;
+        tm.tm_min = 5;
+        tm.tm_sec = 9;
+        for (offset, expected) in [
+            (36_000, "2026-09-27T10:05:09.042+10:00"),
+            (0, "2026-09-27T10:05:09.042+00:00"),
+            (-12_600, "2026-09-27T10:05:09.042-03:30"),
+            (19_800, "2026-09-27T10:05:09.042+05:30"),
+        ] {
+            tm.tm_gmtoff = offset;
+            assert_eq!(format_broken_down(Some(&tm), 42), expected);
+        }
+        tm.tm_sec = 60;
+        assert!(format_broken_down(Some(&tm), 0).contains("10:05:59.000"));
     }
 
     /// Facility names map to their syslog(3) codes.

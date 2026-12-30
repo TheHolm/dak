@@ -94,8 +94,7 @@
     definition's `key_count`/`encoder_count` in `validate` would catch typos early.
     Only warnings, not errors: a config may be shared between keypads of different
     sizes. Found while writing `examples/hello-dak.json` (see `NOTES.md` section 15).
-12. Replace the unmaintained dependencies flagged by `cargo audit` (v1.0.1:
-    `chrono`, RUSTSEC-2026-0543, and `ttf-parser`, RUSTSEC-2026-0192, the latter
-    through `ab_glyph`/`owned_ttf_parser` and our direct use in `src/text.rs`). Neither
-    has a known vulnerability and no fixed upgrade exists; re-check `cargo audit` for
-    maintained successors and move over when one is available.
+12. Replace the unmaintained `ttf-parser` (RUSTSEC-2026-0192) flagged by `cargo audit`.
+    It is used directly in `src/text.rs` (`em_box`, `scan_font`) and through
+    `ab_glyph`/`owned_ttf_parser`, so both must go (candidate: `skrifa` with
+    `ab_glyph_rasterizer`). No known vulnerability and no fixed upgrade exists.
