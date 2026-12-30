@@ -5,6 +5,35 @@ summary (what also appears in the tagged merge commit's own description)
 and a **Details** section with the full low-level technical narrative.
 See `AGENTS.md`'s conventions section for how this file is maintained.
 
+## v1.0.1 — Dependency security update
+
+### User-facing changes
+- **Security fixes in dependencies.** dak now builds against `serde_json`
+  1.0.158, which fixes three advisories in the JSON parser used for the
+  config file and for `image_exec`/`text_exec` JSON handling: RUSTSEC-2026-0650
+  (parsing untrusted input could overflow the stack), RUSTSEC-2026-0649
+  (`RawValue` skipped JSON validation) and RUSTSEC-2026-0659 (a non-UTF-8 error
+  message for a `bool` map key), and `tokio` 1.55.1, which fixes RUSTSEC-2026-0386
+  (`AsyncFd::new` violating I/O safety).
+- **No yanked crates remain.** `serde`, `serde_core`, `serde_derive`,
+  `pin-project-lite` and `owned_ttf_parser` had been yanked from crates.io; all
+  are now on current releases. No behaviour changes.
+
+### Details
+- `cargo audit` before: 3 vulnerabilities (serde_json), 1 unsound (tokio),
+  5 yanked, 2 unmaintained. After: only the two unmaintained warnings below.
+- `Cargo.toml`: `serde_json` floor raised to `1.0.157` so an older lockfile
+  cannot be resolved back to a vulnerable release. Version 1.0.1.
+- `Cargo.lock`: updated `serde*` 1.0.229 -> 1.0.230, `serde_json` 1.0.151 ->
+  1.0.158, `tokio` 1.53.1 -> 1.55.1, `pin-project-lite` 0.2.17 -> 0.2.19,
+  `owned_ttf_parser` 0.25.1 -> 0.25.3, `ab_glyph` 0.2.32 -> 0.2.33, plus
+  their transitive `libc`, `mio` and `windows-link`. `ab_glyph` has to move
+  together with `owned_ttf_parser`: 0.2.32 does not compile against 0.25.3.
+- Still reported by `cargo audit`, with no fixed upgrade available upstream:
+  `chrono` (RUSTSEC-2026-0543) and `ttf-parser` (RUSTSEC-2026-0192), both
+  "unmaintained" notices, not vulnerabilities.
+- Version strings updated in README, both man page `.TH` lines and `AGENTS.md`.
+
 ## v1.0.0 — First major release: config version validation
 
 ### User-facing changes

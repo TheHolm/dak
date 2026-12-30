@@ -1,6 +1,6 @@
 [package]
 name = "dak"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 authors = ["TheHolm <theholm@github.com>"]
 description = "Controls an Ajazz AKP03E/AKP03R USB macro keypad: paints button images, sets brightness, and reacts to key/encoder input"
@@ -44,7 +44,7 @@ chrono = { version = "0.4" }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "ico", "webp", "pnm"] }
 tokio = { version = "1.49", features = ["rt-multi-thread", "macros", "sync", "time", "process", "io-util", "signal", "fs"] }
 
-serde_json = { version = "1.0.150"}
+serde_json = "1.0.157"
 serde = { version = "1", features = ["derive"] }
 # fork/setsid, flock, kill, syslog and the other POSIX calls the daemon support
 # needs (Linux and FreeBSD alike); already in the dependency graph through tokio.

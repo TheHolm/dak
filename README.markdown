@@ -20,7 +20,7 @@ See [Config structure](#config-structure) below for everything a config can do, 
 
 I did not check what is in the code at all, so who knows what it is really doing.
 
-The current version is **v1.0.0**.
+The current version is **v1.0.1**.
 
 ## Companion projects
 
