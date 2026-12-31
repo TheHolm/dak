@@ -13,8 +13,9 @@ release). Instead:
   answer. Checked live against 15.1-RELEASE.
 - rustup (Ubuntu job): `scripts/fetch-verified.sh` against
   `static.rust-lang.org/.../rustup-init.sha256`, replacing `curl sh.rustup.rs | sh`.
-- `cargo-deb` and `cargo-audit` are installed with fixed `--version`s (update them
-  deliberately). `cargo audit` exits 0 on "unmaintained" warnings; in 2026-09 it
-  reported only RUSTSEC-2026-0192 (`ttf-parser`, via `ab_glyph`; accepted, see [ttf-parser-risk.md](ttf-parser-risk.md)).
-  v1.0.1 dropped `chrono` (RUSTSEC-2026-0543) too, leaving that as the only warning.
+- `cargo-deb` and `cargo-deny` are installed with fixed `--version`s (update them
+  deliberately). The advisory gate is `cargo deny check advisories`; see
+  [ci-advisories.md](ci-advisories.md). The one accepted exception is RUSTSEC-2026-0192
+  (`ttf-parser`, via `ab_glyph`; see [ttf-parser-risk.md](ttf-parser-risk.md)).
+  v1.0.1 dropped `chrono` (RUSTSEC-2026-0543).
 - Docker images stay referenced by tag, not digest.

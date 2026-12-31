@@ -278,6 +278,11 @@ under other platforms.
 - `TODO.md` — numbered list of planned features not yet worked on; update an item when
   work changes its state, and add one for a feature idea found along the way. Item
   numbers are cited from `RELEASE_NOTES.md`, so a removed item leaves a gap
+- `deny.toml`, `.github/workflows/advisories.yml`, `scripts/advisory-issue.py` — the
+  dependency advisory policy (`cargo deny check advisories`, also the release gate), the
+  weekly check of it on the GitHub mirror, and the script that keeps one `cargo-deny`
+  issue in step with the findings; `tests/advisories.rs` checks them (see
+  `notes/ci-advisories.md`)
 - `.woodpecker/release.yaml` — tag-triggered CI pipeline (`event: tag`, `ref: refs/tags/v*`) that builds a Debian trixie `.deb`, an Ubuntu 26.04 LTS `.deb`, and a FreeBSD `.pkg`, then publishes them to a GitHub Release; `.woodpecker/check-target-freshness.yaml` — monthly cron job flagging when the OS versions pinned in `release.yaml` go stale (see `scripts/check-target-freshness.sh`)
 - `scripts/` — helpers used only by `.woodpecker/*.yaml`: `verify-freebsd-dist.sh`
   (base.txz against MANIFEST, cross-checked between download.freebsd.org and mirrors),

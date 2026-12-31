@@ -3,9 +3,12 @@
 Why `dak` keeps the unmaintained `ttf-parser` for now, the migration plan and the triggers for doing it sooner; tracked in `BUGS.md` and `TODO.md` item 12.
 
 Decided during the v1.0.1 dependency update (2026-12): dak keeps `ttf-parser` for now
-and the only `cargo audit` finding left is its "unmaintained" warning (exit status 0, so
-the release pipeline still passes; nothing is ignored in an audit config, so the warning
-stays visible on purpose). Fixing it is `TODO.md` item 12.
+and it is the only finding left in the advisory database. Since the dependency check
+became `cargo deny check advisories` (see [ci-advisories.md](ci-advisories.md)) it is
+an explicit, reasoned exception in `deny.toml`'s `ignore` list, because `deny.toml` makes
+unmaintained crates fail the check. Removing it from the list is part of fixing it
+(`TODO.md` item 12); any other unmaintained, unsound or yanked crate fails the release
+and opens an issue.
 
 **Why it is acceptable.** The advisory is an abandonment notice, not a CVE. Behind it is
 harfbuzz/ttf-parser#217: an unpublished algorithmic-complexity (CWE-407) weakness that

@@ -29,8 +29,10 @@ belongs to, and create a new file when none does.
   both `.deb`s and the `.pkg` ship, and the Debian/Ubuntu policy behind it
 - [ci-downloads.md](ci-downloads.md) - verifying CI downloads (`base.txz`,
   rustup) and tools without pinned hashes
-- [ttf-parser-risk.md](ttf-parser-risk.md) - the accepted `cargo audit`
-  warning for the unmaintained `ttf-parser`, migration plan and triggers
+- [ci-advisories.md](ci-advisories.md) - the `cargo deny` advisory gate, `deny.toml`,
+  the weekly GitHub Actions check and its issue, mirror settings
+- [ttf-parser-risk.md](ttf-parser-risk.md) - the accepted advisory
+  exception for the unmaintained `ttf-parser`, migration plan and triggers
 
 ## Device and runtime behaviour
 

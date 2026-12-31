@@ -1,0 +1,85 @@
+# Weekly dependency security check. Runs `cargo deny check advisories` (the same
+# check the release pipeline runs before building, with the same deny.toml) on
+# `master` and keeps one GitHub issue labelled `cargo-deny` in step with the
+# findings (scripts/advisory-issue.py), so an advisory, unsound, unmaintained or
+# yanked crate published after a merge is found before the next release tag fails
+# on it.
+#
+# Builds and releases stay on Woodpecker (.woodpecker/release.yaml), which
+# ignores this directory; this workflow runs only on the GitHub mirror
+# (TheHolm/dak). It must never push code or open pull requests there: the Gitea
+# push mirror overwrites anything changed on GitHub.
+#
+# The job runs in the same Debian image as release.yaml, with the same
+# cargo-deny version (tests/ci_scripts.rs checks both); change them together.
+# It uses only the built-in GITHUB_TOKEN, limited to reading the code and
+# writing issues. It deliberately uses no actions (no `uses:`), so no outside
+# code runs and the mirror's Actions setting stays at "Allow TheHolm actions
+# and reusable workflows"; adding one means changing that setting and the
+# test. cargo-deny is installed afresh on every run (no cache), exactly as
+# release.yaml installs it.
+#
+# GitHub disables a scheduled workflow after 60 days without activity in the
+# repository (it emails a warning first); re-enable it in the Actions tab.
+
+name: advisories
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: [Cargo.lock, deny.toml]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: advisories
+  cancel-in-progress: false
+
+jobs:
+  advisories:
+    if: github.repository == 'TheHolm/dak'
+    runs-on: ubuntu-latest
+    container: rust:1.92-trixie
+    timeout-minutes: 30
+    steps:
+      # A plain git fetch instead of actions/checkout: the workflow uses no
+      # actions, so the mirror allows only TheHolm's. The repository is
+      # public, so no token is needed or stored. The workspace is mounted
+      # from the host with another owner, hence safe.directory.
+      - name: checkout
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+
+      - name: install gh and python3
+        run: apt-get update && apt-get install -y --no-install-recommends gh python3
+
+      - name: install cargo-deny
+        run: cargo install cargo-deny --version 0.21.0 --locked
+
+      - name: cargo deny check advisories
+        id: deny
+        shell: bash
+        run: |
+          set +e
+          cargo deny --format json check advisories 2> deny-report.json
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: update the cargo-deny issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          DENY_STATUS: ${{ steps.deny.outputs.status }}
+        run: python3 scripts/advisory-issue.py --deny-exit "$DENY_STATUS" deny-report.json
+
+      - name: fail on findings
+        if: steps.deny.outputs.status != '0'
+        run: exit 1

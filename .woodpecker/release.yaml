@@ -35,8 +35,11 @@
 # (scripts/fetch-verified.sh). Every step first refuses a tag that is not a plain
 # vX.Y.Z (scripts/check-release-tag.sh), since later commands expand it. The base
 # images are referenced by tag, not digest, for the same no-hard-coded-hash reason.
-# `cargo audit` fails the release on a known-vulnerable dependency, and the release
-# gets a SHA256SUMS file for its artifacts.
+# `cargo deny check advisories` (deny.toml) fails the release on a dependency with a
+# security advisory, an unsound or unmaintained one not listed there, or a yanked one;
+# .github/workflows/advisories.yml runs the same check weekly on the GitHub mirror (use
+# the same image and cargo-deny version in both: tests/ci_scripts.rs checks it). The
+# release gets a SHA256SUMS file for its artifacts.
 #
 # There's no separate source-tarball step: GitHub already auto-generates a
 # "Source code (zip/tar.gz)" download for every release from the underlying
@@ -206,9 +209,10 @@ steps:
       - sh scripts/check-release-tag.sh "$CI_COMMIT_TAG"
       - apt-get update && apt-get install -y --no-install-recommends libudev-dev lintian
       - cargo install cargo-deb --locked --version 3.8.0
-      # Fails the release when a dependency in Cargo.lock has a published advisory.
-      - cargo install cargo-audit --locked --version 0.22.2
-      - cargo audit
+      # Fails the release when a dependency in Cargo.lock has a published advisory,
+      # is unsound, unmaintained or yanked (deny.toml lists the accepted exceptions).
+      - cargo install cargo-deny --locked --version 0.21.0
+      - cargo deny check advisories
       - mkdir -p dist
       - cargo deb --deb-revision "1~trixie"
       - cp target/deb-trixie/debian/*.deb dist/

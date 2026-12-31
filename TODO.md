@@ -89,7 +89,7 @@ than renumbering the rest.
     uses are already reachable by composing commands with the existing events - e.g.
     `playerctl`/`dbus-send` in a `text_exec` or action. Noted as "probably not";
     revisit only if a wanted use case genuinely cannot be covered by shelling out.
-12. Replace the unmaintained `ttf-parser` (RUSTSEC-2026-0192) flagged by `cargo audit`.
+12. Replace the unmaintained `ttf-parser` (RUSTSEC-2026-0192) reported by the advisory check (an exception in `deny.toml`, to remove with this).
     **Accepted risk for now** (v1.0.1): only fonts the user names in `defaults.fonts`
     and the embedded ones are ever parsed, the crate forbids `unsafe`, and the worst case
     is a CPU hang on a hostile font the user installed. Kept visible, not suppressed.

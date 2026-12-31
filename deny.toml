@@ -1,0 +1,21 @@
+# cargo-deny configuration (https://embarkstudios.github.io/cargo-deny/). Only the
+# advisories check is used: `cargo deny check advisories` is the release pipeline's
+# dependency gate (.woodpecker/release.yaml) and the weekly check on the GitHub mirror
+# (.github/workflows/advisories.yml). It fails on a security advisory, an unsound or
+# unmaintained crate, or a yanked crate. See notes/ci-advisories.md.
+
+[graph]
+# The FreeBSD build pulls in vendored crates (vendor/), so check both targets.
+targets = ["x86_64-unknown-linux-gnu", "x86_64-unknown-freebsd"]
+
+[advisories]
+version = 2
+yanked = "deny"
+unmaintained = "all"
+unsound = "all"
+ignore = [
+    # Accepted risk, see notes/ttf-parser-risk.md and BUGS.md: unmaintained, only
+    # fonts the user names (and the embedded ones) are parsed. Remove the entry when
+    # ttf-parser is replaced (TODO.md item 12).
+    { id = "RUSTSEC-2026-0192", reason = "ttf-parser is unmaintained; accepted risk, see notes/ttf-parser-risk.md" },
+]

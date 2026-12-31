@@ -35,8 +35,8 @@ Known bugs, untested areas and accepted risks. Planned features are in `TODO.md`
 
 ## Accepted risks
 
-- The unmaintained `ttf-parser` (RUSTSEC-2026-0192) flagged by `cargo audit`. Only fonts
+- The unmaintained `ttf-parser` (RUSTSEC-2026-0192) (an explicit exception in `deny.toml`). Only fonts
   the user names in `defaults.fonts` and the embedded ones are ever parsed, the crate
   forbids `unsafe`, and the worst case is a CPU hang on a hostile font the user
-  installed. Kept visible, not suppressed. Replacing it is `TODO.md` item 12; reasoning
+  installed. Replacing it is `TODO.md` item 12; reasoning
   and triggers are in `notes/ttf-parser-risk.md`.
